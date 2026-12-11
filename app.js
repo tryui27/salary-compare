@@ -48,6 +48,32 @@ byId("analytics-yes").addEventListener("click", () => {
 });
 byId("analytics-no").addEventListener("click", () => { analyticsChoice.hidden = true; });
 
+// NTA 2024, Figure 14. Columns are total, men, women, in 10,000 JPY.
+const ageAverages = [["19歳以下", 118, 144, 96], ["20〜24歳", 277, 295, 258], ["25〜29歳", 407, 438, 370], ["30〜34歳", 449, 512, 362], ["35〜39歳", 482, 574, 351], ["40〜44歳", 516, 630, 359], ["45〜49歳", 540, 663, 369], ["50〜54歳", 559, 709, 363], ["55〜59歳", 572, 735, 356], ["60〜64歳", 473, 604, 294], ["65〜69歳", 370, 472, 240], ["70歳以上", 305, 380, 209]];
+function readAge() {
+  const raw = byId("age").value.trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248));
+  if (!raw) return null;
+  if (!/^\d{1,3}$/.test(raw) || Number(raw) > 120) return NaN;
+  return Number(raw);
+}
+function averageIndex(age) {
+  if (age < 20) return 0;
+  if (age >= 70) return 11;
+  return Math.floor((age - 20) / 5) + 1;
+}
+function renderAverage(gross, offer) {
+  const ageValue = readAge();
+  const group = Number(byId("average-group").value);
+  const row = ageValue === null || !Number.isFinite(ageValue) ? null : ageAverages[averageIndex(ageValue)];
+  const average = row ? row[group] * 10000 : null;
+  byId("average-label").textContent = row ? ageValue + "歳の比較基準（" + row[0] + "）" : "あなたの年代の平均年収";
+  byId("average-value").textContent = average === null ? "—" : inMan(average) + " 万円";
+  byId("average-now").textContent = average === null || gross === null ? "—" : signed(gross - average, inMan) + " 万円";
+  byId("average-next").textContent = average === null || offer === null ? "—" : signed(offer - average, inMan) + " 万円";
+  byId("average-help").textContent = row ? row[0] + "・" + ["", "男女計", "男性", "女性"][group] + "の平均と比較しています。額面年収を入力すると差額を表示します。" : "上の入力欄に年齢を入れると、その年齢帯の平均が表示されます。";
+}
+byId("age").addEventListener("input", render);
+byId("average-group").addEventListener("change", render);
 function render() {
   const values = Object.fromEntries(fields.map(id => [id, parseAmount(byId(id).value)]));
   function optional(id, fallback = 0) {
@@ -62,7 +88,11 @@ function render() {
   const offer = total("offer", "nextPlus");
   if (values.rate.yen > 1000000) values.rate.error = "手取り率は0〜100％で入力してください。";
   const rate = optional("rate", 800000);
-  const age = byId("age").value;
+  const ageValue = readAge();
+  const ageInvalid = Number.isNaN(ageValue);
+  byId("age-error").textContent = ageInvalid ? "年齢は0〜120の整数で入力してください。" : "";
+  byId("age").setAttribute("aria-invalid", String(ageInvalid));
+  const age = ageValue === null || ageInvalid ? "unknown" : ageValue < 40 ? "under" : ageValue < 65 ? "middle" : "senior";
   const care = age === "middle" ? 8100 : 0;
   const ageNotes = {
     unknown: "未選択では年齢による調整を行いません。",
@@ -74,7 +104,7 @@ function render() {
   const nowLess = optional("nowLess");
   const nextLess = optional("nextLess");
   function approximate(amount, less) {
-    if (amount === null || less === null || rate === null) return null;
+    if (amount === null || less === null || rate === null || ageInvalid) return null;
     return Math.max(0, estimateNet(amount, Math.max(0, rate - care), 1000000) - less);
   }
   let net = approximate(gross, nowLess);
@@ -94,6 +124,7 @@ function render() {
     byId(id + "-error").textContent = values[id].error || "";
     byId(id).setAttribute("aria-invalid", String(Boolean(values[id].error)));
   });
+  renderAverage(gross, offer);
   const ready = gross !== null && offer !== null;
   const delta = ready ? offer - gross : null;
   let futureNet = approximate(offer, nextLess);
@@ -132,7 +163,7 @@ byId("example").addEventListener("click", () => {
   fields.forEach(id => { byId(id).value = ""; });
   byId("gross").value = "400";
   byId("offer").value = "460";
-  byId("age").value = "under";
+  byId("age").value = "28";
   render();
   document.querySelector(".results").scrollIntoView({ block: "nearest" });
 });
