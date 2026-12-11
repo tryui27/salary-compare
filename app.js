@@ -26,6 +26,28 @@ function estimateNet(offer, net, gross) {
   return Number((2n * product + BigInt(gross)) / (2n * BigInt(gross)));
 }
 
+let analyticsEnabled = false;
+let comparisonCounted = false;
+const measurementId = "G-89P0K2XWLD";
+const analyticsChoice = byId("analytics-choice");
+if (location.origin === "https://tryui27.github.io" && location.pathname.startsWith("/salary-compare/")) {
+  analyticsChoice.hidden = false;
+}
+function gtag() { window.dataLayer.push(arguments); }
+byId("analytics-yes").addEventListener("click", () => {
+  analyticsChoice.hidden = true;
+  if (analyticsEnabled) return;
+  analyticsEnabled = true;
+  window.dataLayer = window.dataLayer || [];
+  gtag("js", new Date());
+  gtag("config", measurementId, { allow_google_signals: false, allow_ad_personalization_signals: false });
+  const tag = document.createElement("script");
+  tag.async = true;
+  tag.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
+  document.head.appendChild(tag);
+});
+byId("analytics-no").addEventListener("click", () => { analyticsChoice.hidden = true; });
+
 function render() {
   const values = Object.fromEntries(fields.map(id => [id, parseAmount(byId(id).value)]));
   function optional(id, fallback = 0) {
@@ -89,11 +111,16 @@ function render() {
   byId("monthly").textContent = ready ? "月平均の額面差　" + signed(monthly, n => format.format(n)) + " 円"
     : "現在と転職予定先の額面年収を入力してください。";
   byId("announce").textContent = ready ? "額面年収の差 " + byId("delta").textContent : "比較には両方の額面年収が必要です。";
+  return ready;
 }
 
 fields.forEach(id => byId(id).addEventListener("input", () => {
   if (id === "net") manual = true;
-  render();
+  const compared = render();
+  if (compared && analyticsEnabled && !comparisonCounted && (id === "gross" || id === "offer")) {
+    comparisonCounted = true;
+    gtag("event", "salary_compare");
+  }
 }));
 byId("age").addEventListener("change", render);
 byId("auto").addEventListener("click", () => {
