@@ -1,0 +1,19 @@
+平均年収の更新処理
+
+通常実行（公式統計を取得）：python3 scripts/update_averages.py
+手元のJSONからHTML等を再生成：python3 scripts/update_averages.py --render-only
+生成済みファイルの整合性確認：python3 scripts/update_averages.py --check
+テスト：python3 -m unittest discover -s tests -p 'test_*.py'
+        node tests/calculations.cjs
+        node tests/averages.cjs
+        node tests/analytics.cjs
+
+作業ディレクトリはsalary-compareリポジトリのルート。
+app.jsを修正した後も--render-onlyを実行し、参照用のバージョンを更新してください。
+AVERAGES_*のコメントで囲まれた部分は自動生成されます。
+手編集による数値の上書きは、次の更新時に公的統計に戻ります。
+
+外部Pythonパッケージは不要です。公式Excelを解釈する処理は標準ライブラリだけを使用。
+tests/fixturesは2025年分の原本で、毎回の計算元ではありません。
+実際の計算元はdata/age-averages.jsonです。
+公開時は_siteへHTML、CSS、JS、SVGとdata/age-averages.jsonだけをコピーします。

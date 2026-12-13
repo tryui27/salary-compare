@@ -1,0 +1,21 @@
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(ids).size,ids.length);
+const dom=Object.fromEntries(ids.map(id=>[id,{value:'',setAttribute(k,v){this[k]=v},addEventListener(k,fn){this[k]=fn},select(){},scrollIntoView(){}}]));
+const navigator={};
+const location={origin:'https://test.invalid',pathname:'/salary/',protocol:'https:',search:'?gross=400',hash:'#offer'};
+const ctx={navigator,location,document:{getElementById:id=>dom[id],querySelector:()=>dom.results}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync('app.js','utf8'),ctx);
+const read=id=>dom[id].textContent;
+const fill=(...v)=>{for(const [i,id] of ['gross','net','offer'].entries()){dom[id].value=v[i];dom[id].input()}};
+
+ctx.window={};let loads=0;
+ctx.document.createElement=()=>({});
+ctx.document.head={appendChild(t){assert.ok(t.src.endsWith('G-89P0K2XWLD'));loads++}};
+dom['analytics-no'].click();fill('400','320','460');assert.equal(loads,0);
+dom['analytics-yes'].click();assert.equal(loads,1);dom.example.click();
+assert.equal(ctx.window.dataLayer.length,2);
+fill('410','320','450');fill('420','330','470');
+assert.deepEqual(Array.from(ctx.window.dataLayer[2]),['event','salary_compare']);assert.equal(ctx.window.dataLayer.length,3);
+console.log('GA queue passed');

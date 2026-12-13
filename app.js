@@ -48,8 +48,10 @@ byId("analytics-yes").addEventListener("click", () => {
 });
 byId("analytics-no").addEventListener("click", () => { analyticsChoice.hidden = true; });
 
-// NTA 2024, Figure 14. Columns are total, men, women, in 10,000 JPY.
-const ageAverages = [["19歳以下", 118, 144, 96], ["20〜24歳", 277, 295, 258], ["25〜29歳", 407, 438, 370], ["30〜34歳", 449, 512, 362], ["35〜39歳", 482, 574, 351], ["40〜44歳", 516, 630, 359], ["45〜49歳", 540, 663, 369], ["50〜54歳", 559, 709, 363], ["55〜59歳", 572, 735, 356], ["60〜64歳", 473, 604, 294], ["65〜69歳", 370, 472, 240], ["70歳以上", 305, 380, 209]];
+// BEGIN AVERAGES_DATA
+const ageAverages = [["19歳以下", 121.5, 139.3, 105.1], ["20〜24歳", 280.2, 293.8, 265.4], ["25〜29歳", 425.0, 459.6, 382.7], ["30〜34歳", 461.9, 528.7, 375.6], ["35〜39歳", 502.7, 597.7, 362.3], ["40〜44歳", 531.2, 647.8, 370.1], ["45〜49歳", 549.8, 682.6, 377.0], ["50〜54歳", 567.6, 714.8, 375.5], ["55〜59歳", 573.1, 734.1, 357.1], ["60〜64歳", 481.1, 612.5, 306.8], ["65〜69歳", 374.9, 474.1, 238.0], ["70歳以上", 307.7, 382.3, 209.7]];
+const averageCheckedAt = "2026-12-13";
+// END AVERAGES_DATA
 function readAge() {
   const raw = byId("age").value.trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248));
   if (!raw) return null;
@@ -193,3 +195,10 @@ byId("share").addEventListener("click", async () => {
   }
 });
 render();
+
+const averageFreshness = byId("average-freshness");
+const lastAverageCheck = Date.parse(averageCheckedAt + "T00:00:00+09:00");
+if (averageFreshness && (!Number.isFinite(lastAverageCheck) || Date.now() - lastAverageCheck > 45 * 86400000)) {
+  averageFreshness.hidden = false;
+  averageFreshness.textContent = "データの最終確認から時間が経っています。新しい公表値は出典をご確認ください。";
+}

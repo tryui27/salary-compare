@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "year": 2025,
+  "publishedAt": "2026-09-29",
+  "downloadUrl": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040505075&fileKind=0",
+  "sourceUrl": "https://www.e-stat.go.jp/stat-search/files?layout=dataset&stat_infid=000040505075",
+  "checkedAt": "2026-12-13",
+  "unit": "thousandJPY",
+  "sourceSha256": "b90148472688011b32c285e5f6ab96df666ba706fbe61f2deb8fda07e95bfc19",
+  "rows": [
+    {
+      "label": "19歳以下",
+      "total": 1215,
+      "male": 1393,
+      "female": 1051
+    },
+    {
+      "label": "20〜24歳",
+      "total": 2802,
+      "male": 2938,
+      "female": 2654
+    },
+    {
+      "label": "25〜29歳",
+      "total": 4250,
+      "male": 4596,
+      "female": 3827
+    },
+    {
+      "label": "30〜34歳",
+      "total": 4619,
+      "male": 5287,
+      "female": 3756
+    },
+    {
+      "label": "35〜39歳",
+      "total": 5027,
+      "male": 5977,
+      "female": 3623
+    },
+    {
+      "label": "40〜44歳",
+      "total": 5312,
+      "male": 6478,
+      "female": 3701
+    },
+    {
+      "label": "45〜49歳",
+      "total": 5498,
+      "male": 6826,
+      "female": 3770
+    },
+    {
+      "label": "50〜54歳",
+      "total": 5676,
+      "male": 7148,
+      "female": 3755
+    },
+    {
+      "label": "55〜59歳",
+      "total": 5731,
+      "male": 7341,
+      "female": 3571
+    },
+    {
+      "label": "60〜64歳",
+      "total": 4811,
+      "male": 6125,
+      "female": 3068
+    },
+    {
+      "label": "65〜69歳",
+      "total": 3749,
+      "male": 4741,
+      "female": 2380
+    },
+    {
+      "label": "70歳以上",
+      "total": 3077,
+      "male": 3823,
+      "female": 2097
+    }
+  ]
+}
