@@ -50,7 +50,7 @@ byId("analytics-no").addEventListener("click", () => { analyticsChoice.hidden = 
 
 // BEGIN AVERAGES_DATA
 const ageAverages = [["19歳以下", 121.5, 139.3, 105.1], ["20〜24歳", 280.2, 293.8, 265.4], ["25〜29歳", 425.0, 459.6, 382.7], ["30〜34歳", 461.9, 528.7, 375.6], ["35〜39歳", 502.7, 597.7, 362.3], ["40〜44歳", 531.2, 647.8, 370.1], ["45〜49歳", 549.8, 682.6, 377.0], ["50〜54歳", 567.6, 714.8, 375.5], ["55〜59歳", 573.1, 734.1, 357.1], ["60〜64歳", 481.1, 612.5, 306.8], ["65〜69歳", 374.9, 474.1, 238.0], ["70歳以上", 307.7, 382.3, 209.7]];
-const averageCheckedAt = "2026-12-13";
+const averageCheckedAt = "2026-12-15";
 // END AVERAGES_DATA
 function readAge() {
   const raw = byId("age").value.trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248));
